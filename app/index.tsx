@@ -1,4 +1,4 @@
-import { View, Alert, TouchableOpacity, StyleSheet, FlatList, Platform } from 'react-native';
+import { View, Text, Alert, TouchableOpacity, StyleSheet, FlatList, Platform } from 'react-native';
 import { Audio } from 'expo-av';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
@@ -7,6 +7,7 @@ import { onSnapshot, query, collection, orderBy } from 'firebase/firestore';
 import { FIRESTORE_DB, NOTE_COLLECTION } from '@/utils/FirebaseConfig';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ListItem from '@/components/ListItem';
+import { useI18n } from '@/utils/i18n';
 
 /**
  * Main index component for the voice notes app
@@ -16,6 +17,7 @@ export default function Index() {
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const [notes, setNotes] = useState<any[]>([]);
+  const { language, t } = useI18n();
 
   useEffect(() => {
     // Set up real-time listener for notes
@@ -37,7 +39,7 @@ export default function Index() {
   async function startRecording() {
     // Skip on web platform
     if (Platform.OS === 'web') {
-      Alert.alert('Recording is not supported on web');
+      Alert.alert(t('Recording_Is_Not_Supported'));
       return;
     }
 
@@ -47,7 +49,7 @@ export default function Index() {
       if (permissionResponse.status === 'granted') {
         console.log('Permission granted');
       } else {
-        Alert.alert('Permission not granted');
+       Alert.alert(t('Permission_Not_Granted'));
       }
 
       await Audio.setAudioModeAsync({
@@ -87,15 +89,23 @@ export default function Index() {
       <FlatList
         data={notes}
         renderItem={({ item }) => (
-          <ListItem id={item.id} preview={item.preview} createdAt={item.createdAt?.toDate()} />
+          <ListItem id={item.id} preview={item.preview} createdAt={item.createdAt?.toDate()} locale={language === 'fil' ? 'fil-PH' : 'en-US'} />
         )}
         keyExtractor={(item) => item.id}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListEmptyComponent={(
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyTitle}>{t('Empty_Notes')}</Text>
+            <Text>{t('Empty_Notes_Hint')}</Text>
+          </View>
+        )}
       />
       {Platform.OS !== 'web' && (
         <View style={[styles.buttonContainer, { bottom: bottom }]}>
           <TouchableOpacity
             onPress={recording ? stopRecording : startRecording}
+            accessibilityRole="button"
+            accessibilityLabel={recording ? t('stopRecording') : t('startRecording')}
             style={[
               styles.recordButton,
               recording ? styles.recordingButton : styles.notRecordingButton,
@@ -132,5 +142,14 @@ const styles = StyleSheet.create({
   separator: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: '#ccc',
+  },
+  emptyState: {
+    alignItems: 'center',
+    gap: 8,
+    padding: 32,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '600',
   },
 });
