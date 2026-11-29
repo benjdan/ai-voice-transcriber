@@ -105,7 +105,7 @@ export default function Index() {
           <TouchableOpacity
             onPress={recording ? stopRecording : startRecording}
             accessibilityRole="button"
-            accessibilityLabel={recording ? t('stopRecording') : t('startRecording')}
+            accessibilityLabel={recording ? t('Stop_Recording') : t('Start_Recording')}
             style={[
               styles.recordButton,
               recording ? styles.recordingButton : styles.notRecordingButton,
