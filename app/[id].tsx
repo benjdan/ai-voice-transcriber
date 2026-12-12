@@ -40,8 +40,8 @@ const Page = () => {
         text: note,
         preview: note.length > 40 ? note.slice(0, 40) + '...' : note,
       });
-      toast.success('Changes saved', {
-        description: 'Your changes have been saved successfully',
+      toast.success(t('CHANGES_SAVED'), {
+        description: t('CHANGES_SAVED_SUCCESSFULLY'),
         closeButton: true,
       });
       router.back();
@@ -55,8 +55,8 @@ const Page = () => {
     if (id) {
       const noteRef = doc(FIRESTORE_DB, NOTE_COLLECTION, id);
       deleteDoc(noteRef);
-      toast.info('Note deleted', {
-        description: 'Your note has been deleted successfully',
+      toast.info(t('NOTE_DELETED'), {
+        description: t('NOTE_DELETED_SUCCESSFULLY'),
       });
       router.back();
     }
